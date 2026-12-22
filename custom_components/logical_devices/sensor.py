@@ -13,6 +13,7 @@ from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
     STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
@@ -75,8 +76,12 @@ class LogicalDeviceSensor(SensorEntity):
 
     @property
     def native_value(self) -> StateType:
-        """Return the backing sensor's state."""
+        """Return the backing sensor's state, or None while it is unknown."""
         if not self.available or self._backing_state is None:
+            return None
+        if self._backing_state.state == STATE_UNKNOWN:
+            # Passing the literal "unknown" through would fail Home Assistant's
+            # numeric validation for sensors with a unit or state class.
             return None
         return self._backing_state.state
 

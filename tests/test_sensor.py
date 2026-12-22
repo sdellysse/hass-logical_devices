@@ -9,7 +9,7 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorStateClass,
 )
-from homeassistant.const import STATE_UNAVAILABLE, Platform
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
@@ -373,3 +373,19 @@ async def test_unavailable_sensor_forwards_no_attributes(tmp_path: Path) -> None
     await _add_entity(hass, entity)
 
     assert entity.extra_state_attributes is None
+
+
+async def test_unknown_backing_state_has_no_native_value(tmp_path: Path) -> None:
+    """An unknown backing state is reported as no value, not the literal text."""
+    hass = _hass(tmp_path)
+    hass.states.async_set(
+        "sensor.source",
+        STATE_UNKNOWN,
+        {"device_class": "energy", "unit_of_measurement": "kWh"},
+    )
+    entity = LogicalDeviceSensor(hass, _definition())
+
+    await _add_entity(hass, entity)
+
+    assert entity.available
+    assert entity.native_value is None

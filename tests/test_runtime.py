@@ -10,6 +10,7 @@ from homeassistant.const import (
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
     Platform,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
@@ -626,3 +627,69 @@ async def test_sensor_proxy_publishes_backing_attributes_in_runtime(
     assert proxy_state.attributes["phase"] == "L1"
     assert proxy_state.attributes["friendly_name"] != "Some Other Name"
     assert proxy_state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "V"
+
+
+async def test_numeric_sensor_proxy_publishes_unknown_backing_state(
+    hass: HomeAssistant,
+) -> None:
+    """An unknown numeric backing state is published as unknown without errors."""
+    persisted = IntegrationData(
+        logical_devices=(LogicalDevice(id=LOGICAL_DEVICE_ID),),
+        proxies=(
+            ProxyDefinition(
+                id=SENSOR_PROXY_ID,
+                logical_device_id=LOGICAL_DEVICE_ID,
+                platform="sensor",
+                backing_entity_id="sensor.backing_energy",
+            ),
+        ),
+    )
+    store = Store[dict[str, list[dict[str, str | None]]]](
+        hass,
+        STORAGE_VERSION,
+        f"{DOMAIN}.{CONFIG_ENTRY_ID}",
+    )
+    await store.async_save(persisted.as_dict())
+    energy_attributes = {
+        ATTR_DEVICE_CLASS: "energy",
+        ATTR_UNIT_OF_MEASUREMENT: "kWh",
+        "state_class": "total",
+    }
+    hass.states.async_set("sensor.backing_energy", STATE_UNKNOWN, energy_attributes)
+    await hass.async_block_till_done()
+
+    entry = MockConfigEntry(
+        data={},
+        domain=DOMAIN,
+        source="user",
+        title="Logical Devices",
+        unique_id=DOMAIN,
+        entry_id=CONFIG_ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+    _register_logical_device(hass, entry, "Water Pump")
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    proxy_entity_id = er.async_get(hass).async_get_entity_id(
+        Platform.SENSOR,
+        DOMAIN,
+        SENSOR_PROXY_ID,
+    )
+    assert proxy_entity_id is not None
+    proxy_state = hass.states.get(proxy_entity_id)
+    assert proxy_state is not None
+    assert proxy_state.state == STATE_UNKNOWN
+
+    hass.states.async_set("sensor.backing_energy", "1.25", energy_attributes)
+    await hass.async_block_till_done()
+    updated_state = hass.states.get(proxy_entity_id)
+    assert updated_state is not None
+    assert updated_state.state == "1.25"
+
+    hass.states.async_set("sensor.backing_energy", STATE_UNKNOWN, energy_attributes)
+    await hass.async_block_till_done()
+    unknown_again = hass.states.get(proxy_entity_id)
+    assert unknown_again is not None
+    assert unknown_again.state == STATE_UNKNOWN
