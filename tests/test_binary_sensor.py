@@ -193,3 +193,44 @@ def test_binary_sensor_and_sensor_are_forwarded_platforms() -> None:
         Platform.SENSOR,
         Platform.SWITCH,
     )
+
+
+async def test_binary_sensor_forwards_backing_integration_attributes(
+    tmp_path: Path,
+) -> None:
+    """Integration attributes are forwarded and track the backing binary sensor."""
+    hass = _hass(tmp_path)
+    hass.states.async_set(
+        "binary_sensor.source",
+        STATE_OFF,
+        {"device_class": "problem", "temperature": 38, "power_on_days": 2503},
+    )
+    entity = LogicalDeviceBinarySensor(hass, _definition())
+
+    await _add_entity(hass, entity)
+
+    assert entity.extra_state_attributes == {"temperature": 38, "power_on_days": 2503}
+
+    hass.states.async_set(
+        "binary_sensor.source",
+        STATE_ON,
+        {"device_class": "problem", "temperature": 41},
+    )
+    await hass.async_block_till_done()
+
+    assert entity.extra_state_attributes == {"temperature": 41}
+
+
+async def test_unavailable_binary_sensor_forwards_no_attributes(
+    tmp_path: Path,
+) -> None:
+    """An unavailable backing binary sensor's stale attributes are not presented."""
+    hass = _hass(tmp_path)
+    hass.states.async_set(
+        "binary_sensor.source", STATE_UNAVAILABLE, {"temperature": 38}
+    )
+    entity = LogicalDeviceBinarySensor(hass, _definition())
+
+    await _add_entity(hass, entity)
+
+    assert entity.extra_state_attributes is None

@@ -22,6 +22,7 @@ from homeassistant.helpers.typing import StateType
 
 from .backing_entity import BackingEntityResolver
 from .const import DOMAIN
+from .proxy_attributes import forwarded_attributes
 from .proxy_name import resolve_proxy_name
 
 if TYPE_CHECKING:
@@ -78,6 +79,13 @@ class LogicalDeviceSensor(SensorEntity):
         if not self.available or self._backing_state is None:
             return None
         return self._backing_state.state
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return the backing entity's integration-specific attributes."""
+        if not self.available:
+            return None
+        return forwarded_attributes(self._backing_state)
 
     @property
     def device_class(self) -> SensorDeviceClass | None:

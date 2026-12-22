@@ -328,3 +328,48 @@ def test_implemented_platforms_are_forwarded() -> None:
         Platform.SENSOR,
         Platform.SWITCH,
     )
+
+
+async def test_sensor_forwards_backing_integration_attributes(
+    tmp_path: Path,
+) -> None:
+    """Integration attributes are forwarded and track the backing sensor."""
+    hass = _hass(tmp_path)
+    hass.states.async_set(
+        "sensor.source",
+        "1.02",
+        {
+            "friendly_name": "Backing pool usage",
+            "unit_of_measurement": "%",
+            "pool": "zstorage",
+            "health": "ONLINE",
+        },
+    )
+    entity = LogicalDeviceSensor(hass, _definition())
+
+    await _add_entity(hass, entity)
+
+    assert entity.extra_state_attributes == {"pool": "zstorage", "health": "ONLINE"}
+
+    hass.states.async_set(
+        "sensor.source",
+        "1.05",
+        {"unit_of_measurement": "%", "pool": "zstorage", "health": "DEGRADED"},
+    )
+    await hass.async_block_till_done()
+
+    assert entity.extra_state_attributes == {
+        "pool": "zstorage",
+        "health": "DEGRADED",
+    }
+
+
+async def test_unavailable_sensor_forwards_no_attributes(tmp_path: Path) -> None:
+    """An unavailable backing sensor's stale attributes are not presented."""
+    hass = _hass(tmp_path)
+    hass.states.async_set("sensor.source", STATE_UNAVAILABLE, {"health": "ONLINE"})
+    entity = LogicalDeviceSensor(hass, _definition())
+
+    await _add_entity(hass, entity)
+
+    assert entity.extra_state_attributes is None

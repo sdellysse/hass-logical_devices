@@ -108,9 +108,10 @@ Out of scope for the MVP:
 - A proxy is unavailable when its backing entity is unavailable or missing. Never
   present a stale measurement as valid.
 - Sensors mirror native value, native unit, device class, enum options, state class,
-  effective display precision, availability, and only attributes appropriate for a
-  sensor.
-- Binary sensors mirror binary state, device class, and availability.
+  effective display precision, availability, and the backing integration's own
+  extra attributes.
+- Binary sensors mirror binary state, device class, availability, and the backing
+  integration's own extra attributes.
 - Numbers mirror native value, minimum, maximum, step, mode, native unit, device
   class, and availability, and delegate `set_value` to the backing number.
   An unknown, malformed, or non-finite backing value also makes the proxy
@@ -132,7 +133,10 @@ Out of scope for the MVP:
 - Cover proxies mirror movement state, availability, device class, and reported
   position. They forward supported open, close, stop, and position commands.
   Tilt and movement speed controls are deferred.
-- Do not blindly copy backing entity attributes.
+- Do not blindly copy backing entity attributes. Sensor and binary-sensor proxies
+  forward only the backing integration's extra attributes, excluding every attribute
+  Home Assistant manages for entities (`proxy_attributes.MANAGED_ATTRIBUTES`), and
+  forward nothing while unavailable.
 - Subscribe and unsubscribe through one idempotent lifecycle path used by removal,
   rebinding, config-entry unload, and logical-device deletion.
 - The Configure rebind flow persists the new backing reference and schedules a
@@ -182,10 +186,10 @@ Implemented:
   rebinding, and idempotent cleanup
 - Config-entry forwarding and unloading for all ten supported proxy platforms
 - Live sensor proxies with stable identity, logical-device association, state and
-  unit, device-class, enum-option, state-class, and display-precision mirroring,
-  availability, and subscription cleanup
-- Live binary-sensor proxies with stable identity, logical-device association, state
-  and device-class mirroring, availability, and subscription cleanup
+  unit, device-class, enum-option, state-class, display-precision, and extra-attribute
+  mirroring, availability, and subscription cleanup
+- Live binary-sensor proxies with stable identity, logical-device association, state,
+  device-class, and extra-attribute mirroring, availability, and subscription cleanup
 - Live number proxies with stable identity, logical-device association, value, range,
   step, mode, unit, and device-class mirroring, availability, registry-aware command
   forwarding, and cleanup
@@ -237,7 +241,7 @@ validation runs. Follow the release and catalog instructions in [README.md](READ
 
 Version 0.9.0 is the dogfooding milestone for 1.0. Follow the
 [1.0 release checklist](README.md#10-release-checklist) and prioritize concrete
-findings from Barbie as small regression-tested commits.
+findings from smarthome as small regression-tested commits.
 
 ## Repository Layout
 
@@ -258,6 +262,7 @@ custom_components/logical_devices/
   manager.py        Logical-device, device-metadata, and proxy-definition lifecycle
   models.py         Strict persistent models and validation
   number.py         Live number proxy platform and command forwarding
+  proxy_attributes.py  Backing extra attributes forwarded by sensor-style proxies
   proxy_name.py     Home Assistant-native initial proxy naming
   select.py         Live select proxy platform and command forwarding
   sensor.py         Live sensor proxy platform
@@ -316,13 +321,13 @@ Use `uv run ruff format .` to format Python. Use `nixfmt flake.nix` to format th
 flake. The flake check runs Ruff formatting and lint checks. The default VS Code
 build task also runs strict mypy and pytest.
 
-For dogfooding, `nix run path:.#deploy-barbie` synchronizes only
-`custom_components/logical_devices/` to Barbie. The target defaults to
-`barbie:/var/lib/home-assistant/custom_components/logical_devices/` and can be
+For dogfooding, `nix run path:.#deploy-smarthome` synchronizes only
+`custom_components/logical_devices/` to smarthome. The target defaults to
+`smarthome.lan:/var/lib/home-assistant/custom_components/logical_devices/` and can be
 overridden with `LOGICAL_DEVICES_DEPLOY_TARGET`, but must still end in the
 integration-specific directory. The command uses scoped `rsync --delete-delay`; use
 `-- --dry-run` when previewing changes. Restart Home Assistant after deploying
-Python code changes. Barbie's configuration root is protected, so the remote rsync
+Python code changes. smarthome's configuration root is protected, so the remote rsync
 process runs through `sudo`.
 
 The project currently targets Home Assistant 2026.12.0 and Python 3.14.2 or later

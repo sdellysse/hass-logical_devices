@@ -251,9 +251,9 @@ Implemented:
   rebinding, and idempotent cleanup
 - Live sensor proxies with stable identities, logical-device association, mirrored
   native value, unit, device class, enum options, state class, display precision,
-  availability, and unload cleanup
+  the backing integration's extra attributes, availability, and unload cleanup
 - Live binary-sensor proxies with stable identities, logical-device association,
-  mirrored state and device class, availability, and unload cleanup
+  mirrored state, device class, and extra attributes, availability, and unload cleanup
 - Live number proxies with stable identities, logical-device association, mirrored
   value, range, step, mode, unit, device class, availability, command forwarding,
   and unload cleanup
@@ -387,37 +387,37 @@ uv sync
 The explicit `path:.` commands include untracked files in the flake source.
 The direnv configuration uses Git-based flake resolution and can omit those files.
 
-### Deploy to Barbie for Dogfooding
+### Deploy to smarthome for Dogfooding
 
 From the repository root, synchronize the custom component to the Home Assistant
-configuration on `barbie`:
+configuration on `smarthome.lan`:
 
 ```bash
-nix run path:.#deploy-barbie
+nix run path:.#deploy-smarthome
 ```
 
 The default destination is
-`barbie:/var/lib/home-assistant/custom_components/logical_devices/`. Override it if
-Barbie's Home Assistant configuration moves to a different path:
+`smarthome.lan:/var/lib/home-assistant/custom_components/logical_devices/`. Override it if
+smarthome's Home Assistant configuration moves to a different path:
 
 ```bash
-LOGICAL_DEVICES_DEPLOY_TARGET='barbie:/alternate/config/custom_components/logical_devices/' \
-  nix run path:.#deploy-barbie
+LOGICAL_DEVICES_DEPLOY_TARGET='smarthome.lan:/alternate/config/custom_components/logical_devices/' \
+  nix run path:.#deploy-smarthome
 ```
 
 The command refuses destinations outside a path ending in
 `custom_components/logical_devices/`. It uses `rsync --delete-delay`, so files removed
 locally are also removed from that specific remote integration directory. Preview a
-deployment without changing Barbie with:
+deployment without changing smarthome with:
 
 ```bash
-nix run path:.#deploy-barbie -- --dry-run
+nix run path:.#deploy-smarthome -- --dry-run
 ```
 
 Because `/var/lib/home-assistant` is root-owned, the command runs the remote rsync
-process through `sudo`; the SSH account used for `barbie` must be allowed to do so.
+process through `sudo`; the SSH account used for `smarthome.lan` must be allowed to do so.
 Restart Home Assistant after deploying Python code changes so it imports the new code.
-VS Code users can run the equivalent **Deploy: Barbie** task.
+VS Code users can run the equivalent **Deploy: smarthome** task.
 
 ### Run the Checks
 
@@ -486,7 +486,7 @@ For the complete engineering invariants and agent workflow, see
 - [ ] **Verify installation on Home Assistant 2026.12.0.** Install 0.9.0 from the
   Marketplace on a clean instance, add the integration through the UI, and
   verify that the manual ZIP installs the same integration.
-- [ ] **Dogfood the supported scope on Barbie.** Exercise all ten proxy platforms,
+- [ ] **Dogfood the supported scope on smarthome.** Exercise all ten proxy platforms,
   including delegated controls where applicable. Check creation, rename, rebind,
   deletion, restart, and recovery when a backing entity disappears and returns.
   Confirm proxy identities survive rename and rebind and deletion leaves backing

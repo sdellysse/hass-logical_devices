@@ -565,3 +565,64 @@ async def test_enum_sensor_proxy_publishes_backing_options(
     assert proxy_state.state == "bulk"
     assert proxy_state.attributes[ATTR_DEVICE_CLASS] == "enum"
     assert proxy_state.attributes[ATTR_OPTIONS] == backing_options
+
+
+async def test_sensor_proxy_publishes_backing_attributes_in_runtime(
+    hass: HomeAssistant,
+) -> None:
+    """The real runtime publishes forwarded attributes beside the proxy's own."""
+    persisted = IntegrationData(
+        logical_devices=(LogicalDevice(id=LOGICAL_DEVICE_ID),),
+        proxies=(
+            ProxyDefinition(
+                id=SENSOR_PROXY_ID,
+                logical_device_id=LOGICAL_DEVICE_ID,
+                platform="sensor",
+                backing_entity_id="sensor.backing_voltage",
+            ),
+        ),
+    )
+    store = Store[dict[str, list[dict[str, str | None]]]](
+        hass,
+        STORAGE_VERSION,
+        f"{DOMAIN}.{CONFIG_ENTRY_ID}",
+    )
+    await store.async_save(persisted.as_dict())
+
+    hass.states.async_set(
+        "sensor.backing_voltage",
+        "118.27",
+        {
+            ATTR_DEVICE_CLASS: "voltage",
+            ATTR_UNIT_OF_MEASUREMENT: "V",
+            "friendly_name": "Some Other Name",
+            "phase": "L1",
+        },
+    )
+    await hass.async_block_till_done()
+
+    entry = MockConfigEntry(
+        data={},
+        domain=DOMAIN,
+        source="user",
+        title="Logical Devices",
+        unique_id=DOMAIN,
+        entry_id=CONFIG_ENTRY_ID,
+    )
+    entry.add_to_hass(hass)
+    _register_logical_device(hass, entry, "Water Pump")
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    proxy_entity_id = er.async_get(hass).async_get_entity_id(
+        Platform.SENSOR,
+        DOMAIN,
+        SENSOR_PROXY_ID,
+    )
+    assert proxy_entity_id is not None
+    proxy_state = hass.states.get(proxy_entity_id)
+    assert proxy_state is not None
+    assert proxy_state.attributes["phase"] == "L1"
+    assert proxy_state.attributes["friendly_name"] != "Some Other Name"
+    assert proxy_state.attributes[ATTR_UNIT_OF_MEASUREMENT] == "V"
