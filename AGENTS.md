@@ -8,7 +8,7 @@ in this repository. Read it before changing code.
 Logical Devices (`logical_devices`) is an Apache-2.0-licensed Home Assistant custom
 integration. It creates user-defined logical devices containing proxy entities backed
 by existing Home Assistant entities. Development and issue tracking use the
-[canonical Forgejo repository](https://forgejo.goldenranch.app/sarah/hass-logical_devices).
+[canonical Forgejo repository](https://forgejo.apps.deloro.farm/sarah/hass-logical_devices).
 The [GitHub mirror](https://github.com/sdellysse/hass-logical_devices) provides
 custom-repository installation through Home Assistant Marketplace.
 

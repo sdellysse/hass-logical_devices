@@ -4,9 +4,9 @@
   "categories": ["diy_makers"],
   "codeowners": ["@sdellysse"],
   "config_flow": true,
-  "documentation": "https://forgejo.goldenranch.app/sarah/hass-logical_devices",
+  "documentation": "https://forgejo.apps.deloro.farm/sarah/hass-logical_devices",
   "integration_type": "hub",
   "iot_class": "calculated",
-  "issue_tracker": "https://forgejo.goldenranch.app/sarah/hass-logical_devices/issues",
+  "issue_tracker": "https://forgejo.apps.deloro.farm/sarah/hass-logical_devices/issues",
   "version": "0.9.0"
 }

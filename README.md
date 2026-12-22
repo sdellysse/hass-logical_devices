@@ -8,7 +8,7 @@ Logical Devices is a custom integration for [Home Assistant](https://www.home-as
 that creates stable, user-defined devices composed of proxy entities backed by
 existing Home Assistant entities.
 
-- [Canonical Forgejo repository](https://forgejo.goldenranch.app/sarah/hass-logical_devices)
+- [Canonical Forgejo repository](https://forgejo.apps.deloro.farm/sarah/hass-logical_devices)
 - [GitHub mirror for Home Assistant Marketplace](https://github.com/sdellysse/hass-logical_devices)
 
 > [!WARNING]
@@ -300,7 +300,7 @@ Implemented:
 - Reproducible Nix and Python development environment
 - Ruff, strict mypy, pytest, `nixd`, `nixfmt`, and shared VS Code tasks
 
-See the [issue tracker](https://forgejo.goldenranch.app/sarah/hass-logical_devices/issues)
+See the [issue tracker](https://forgejo.apps.deloro.farm/sarah/hass-logical_devices/issues)
 for active work and dogfooding findings.
 
 ## Installation
@@ -366,7 +366,7 @@ within the Python 3.14 series.
 Clone the canonical repository:
 
 ```bash
-git clone https://forgejo.goldenranch.app/sarah/hass-logical_devices.git
+git clone https://forgejo.apps.deloro.farm/sarah/hass-logical_devices.git
 cd hass-logical_devices
 ```
 
@@ -539,7 +539,7 @@ passing HACS and hassfest runs. Follow the
 ## Contributing
 
 Bug reports, design discussions, and focused contributions are welcome through the
-[Forgejo issue tracker](https://forgejo.goldenranch.app/sarah/hass-logical_devices/issues).
+[Forgejo issue tracker](https://forgejo.apps.deloro.farm/sarah/hass-logical_devices/issues).
 
 Before submitting a change:
 
