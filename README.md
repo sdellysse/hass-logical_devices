@@ -480,7 +480,7 @@ For the complete engineering invariants and agent workflow, see
 
 ## 1.0 release checklist
 
-- [ ] **Publish 0.9.0 from a Forgejo tag.** Get passing HACS and hassfest runs on
+- [x] **Publish 0.9.0 from a Forgejo tag.** Get passing HACS and hassfest runs on
   the GitHub mirror, verify the draft ZIP and release notes, and publish the
   release using the workflow below.
 - [ ] **Verify installation on Home Assistant 2026.12.0.** Install 0.9.0 from the
