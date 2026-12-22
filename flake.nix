@@ -11,23 +11,23 @@
         "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-      deployBarbieFor =
+      deploySmarthomeFor =
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         pkgs.writeShellApplication {
-          name = "deploy-barbie";
+          name = "deploy-smarthome";
           runtimeInputs = [
             pkgs.openssh
             pkgs.rsync
           ];
           text = ''
             source_dir="custom_components/logical_devices/"
-            target="''${LOGICAL_DEVICES_DEPLOY_TARGET:-barbie:/var/lib/home-assistant/custom_components/logical_devices/}"
+            target="''${LOGICAL_DEVICES_DEPLOY_TARGET:-smarthome.lan:/var/lib/home-assistant/custom_components/logical_devices/}"
 
             if [[ ! -d "$source_dir" ]]; then
-              echo "Run deploy-barbie from the repository root." >&2
+              echo "Run deploy-smarthome from the repository root." >&2
               exit 1
             fi
 
@@ -46,6 +46,8 @@
               --exclude="*.py[co]" \
               --exclude="__pycache__/" \
               --itemize-changes \
+              --no-group \
+              --no-owner \
               --rsync-path="sudo rsync" \
               "$@" \
               "$source_dir" \
@@ -55,10 +57,10 @@
     in
     {
       apps = forAllSystems (system: {
-        deploy-barbie = {
+        deploy-smarthome = {
           type = "app";
-          program = "${deployBarbieFor system}/bin/deploy-barbie";
-          meta.description = "Deploy Logical Devices to Barbie with rsync";
+          program = "${deploySmarthomeFor system}/bin/deploy-smarthome";
+          meta.description = "Deploy Logical Devices to smarthome with rsync";
         };
       });
 
@@ -70,7 +72,7 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
-              (deployBarbieFor system)
+              (deploySmarthomeFor system)
               git
               mypy
               nixd

@@ -37,9 +37,9 @@
             "problemMatcher": []
         },
         {
-            "label": "Deploy: Barbie",
+            "label": "Deploy: smarthome",
             "type": "shell",
-            "command": "nix run path:.#deploy-barbie",
+            "command": "nix run path:.#deploy-smarthome",
             "problemMatcher": []
         },
         {
